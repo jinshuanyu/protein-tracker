@@ -1076,8 +1076,8 @@ body {
 /* ===== Food Database ===== */
 /* 資料來源：食品營養成分資料庫 2024 UPDATE2（衛生福利部食品藥物管理署）
    蛋白質為粗蛋白(g)/100g
-   份量參考：衛福部「每日飲食指南」豆魚蛋肉類 1份 ≈ 7g 蛋白質
-   乳品類 1份 = 240ml 鮮乳 ≈ 8g；堅果種子 1份 = 1湯匙(約10g) */
+   豆腐類統一以 100g 計算方便比較；肉魚類以接近實際一餐份量計算
+   乳品類 1杯 = 240ml；堅果 1份 = 1湯匙(約10g) */
 const FOODS = [
   // === 蛋類 ===
   { id:'egg1', name:'雞蛋', emoji:'🥚', category:'蛋類', proteinPer100g:12.7, servingG:55, servingDesc:'1顆(55g)', proteinPerServing:7.0 },
@@ -1085,44 +1085,44 @@ const FOODS = [
   { id:'egg3', name:'鵪鶉蛋', emoji:'🥚', category:'蛋類', proteinPer100g:12.7, servingG:10, servingDesc:'1顆(10g)', proteinPerServing:1.3 },
   { id:'egg4', name:'雞蛋白', emoji:'🥚', category:'蛋類', proteinPer100g:11.2, servingG:35, servingDesc:'1顆蛋白(35g)', proteinPerServing:3.9 },
 
-  // === 豆類（1份 ≈ 7g 蛋白質）===
-  { id:'bean1', name:'板豆腐', emoji:'🧊', category:'豆類', proteinPer100g:8.5, servingG:80, servingDesc:'1份(80g, 約3格)', proteinPerServing:6.8 },
-  { id:'bean2', name:'嫩豆腐', emoji:'🧊', category:'豆類', proteinPer100g:4.9, servingG:140, servingDesc:'1份(140g, 半盒)', proteinPerServing:6.9 },
-  { id:'bean3', name:'百頁豆腐', emoji:'🧊', category:'豆類', proteinPer100g:13.4, servingG:50, servingDesc:'1份(50g)', proteinPerServing:6.7 },
-  { id:'bean4', name:'豆漿(無糖)', emoji:'🥛', category:'豆類', proteinPer100g:3.6, servingG:190, servingDesc:'1杯(190ml)', proteinPerServing:6.8 },
-  { id:'bean5', name:'毛豆仁', emoji:'🫛', category:'豆類', proteinPer100g:14.6, servingG:50, servingDesc:'1份(50g)', proteinPerServing:7.3 },
-  { id:'bean6', name:'五香豆干', emoji:'🟫', category:'豆類', proteinPer100g:19.3, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.7 },
-  { id:'bean7', name:'豆腐皮(豆皮)', emoji:'🟡', category:'豆類', proteinPer100g:25.3, servingG:30, servingDesc:'1份(30g, 1張)', proteinPerServing:7.6 },
-  { id:'bean8', name:'小三角油豆腐', emoji:'🟫', category:'豆類', proteinPer100g:12.7, servingG:55, servingDesc:'1份(55g, 約2塊)', proteinPerServing:7.0 },
-  { id:'bean9', name:'天貝', emoji:'🟫', category:'豆類', proteinPer100g:23.6, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
-  { id:'bean10', name:'凍豆腐', emoji:'🧊', category:'豆類', proteinPer100g:12.9, servingG:55, servingDesc:'1份(55g)', proteinPerServing:7.1 },
-  { id:'bean11', name:'雞蛋豆腐', emoji:'🧊', category:'豆類', proteinPer100g:6.9, servingG:100, servingDesc:'1份(100g)', proteinPerServing:6.9 },
+  // === 豆類（豆腐類統一 100g 方便比較）===
+  { id:'bean1', name:'板豆腐', emoji:'🧊', category:'豆類', proteinPer100g:8.5, servingG:100, servingDesc:'100g(約4格)', proteinPerServing:8.5 },
+  { id:'bean2', name:'嫩豆腐', emoji:'🧊', category:'豆類', proteinPer100g:4.9, servingG:100, servingDesc:'100g(約1/3盒)', proteinPerServing:4.9 },
+  { id:'bean3', name:'百頁豆腐', emoji:'🧊', category:'豆類', proteinPer100g:13.4, servingG:100, servingDesc:'100g', proteinPerServing:13.4 },
+  { id:'bean4', name:'豆漿(無糖)', emoji:'🥛', category:'豆類', proteinPer100g:3.6, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:8.6 },
+  { id:'bean5', name:'毛豆仁', emoji:'🫛', category:'豆類', proteinPer100g:14.6, servingG:50, servingDesc:'半碗(50g)', proteinPerServing:7.3 },
+  { id:'bean6', name:'五香豆干', emoji:'🟫', category:'豆類', proteinPer100g:19.3, servingG:40, servingDesc:'1片(40g)', proteinPerServing:7.7 },
+  { id:'bean7', name:'豆腐皮(豆皮)', emoji:'🟡', category:'豆類', proteinPer100g:25.3, servingG:30, servingDesc:'1張(30g)', proteinPerServing:7.6 },
+  { id:'bean8', name:'小三角油豆腐', emoji:'🟫', category:'豆類', proteinPer100g:12.7, servingG:100, servingDesc:'100g(約3塊)', proteinPerServing:12.7 },
+  { id:'bean9', name:'天貝', emoji:'🟫', category:'豆類', proteinPer100g:23.6, servingG:50, servingDesc:'半份(50g)', proteinPerServing:11.8 },
+  { id:'bean10', name:'凍豆腐', emoji:'🧊', category:'豆類', proteinPer100g:12.9, servingG:100, servingDesc:'100g', proteinPerServing:12.9 },
+  { id:'bean11', name:'雞蛋豆腐', emoji:'🧊', category:'豆類', proteinPer100g:6.9, servingG:100, servingDesc:'100g', proteinPerServing:6.9 },
 
-  // === 肉類（1份 ≈ 7g 蛋白質，生重約 30-40g）===
-  { id:'meat1', name:'去皮雞胸肉', emoji:'🍗', category:'肉類', proteinPer100g:23.3, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.0 },
-  { id:'meat2', name:'去皮去骨雞腿', emoji:'🍗', category:'肉類', proteinPer100g:19.8, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.9 },
-  { id:'meat3', name:'棒棒腿', emoji:'🍗', category:'肉類', proteinPer100g:18.9, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.6 },
-  { id:'meat4', name:'雞絞肉', emoji:'🥩', category:'肉類', proteinPer100g:27.4, servingG:25, servingDesc:'1份(25g)', proteinPerServing:6.9 },
-  { id:'meat5', name:'豬大里肌', emoji:'🥩', category:'肉類', proteinPer100g:19.2, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.7 },
-  { id:'meat6', name:'豬小里肌(腰內肉)', emoji:'🥩', category:'肉類', proteinPer100g:21.1, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.4 },
-  { id:'meat7', name:'豬絞肉', emoji:'🥩', category:'肉類', proteinPer100g:18.7, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.5 },
-  { id:'meat8', name:'豬肩胛肉', emoji:'🥩', category:'肉類', proteinPer100g:16.5, servingG:40, servingDesc:'1份(40g)', proteinPerServing:6.6 },
-  { id:'meat9', name:'牛後腿腱子心', emoji:'🥩', category:'肉類', proteinPer100g:23.7, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
-  { id:'meat10', name:'牛肉火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:19.1, servingG:35, servingDesc:'1份(35g, 約2片)', proteinPerServing:6.7 },
-  { id:'meat11', name:'牛五花火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:15.7, servingG:45, servingDesc:'1份(45g, 約3片)', proteinPerServing:7.1 },
-  { id:'meat12', name:'鵝胸肉', emoji:'🦆', category:'肉類', proteinPer100g:23.5, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
-  { id:'meat13', name:'培根', emoji:'🥓', category:'肉類', proteinPer100g:13.5, servingG:50, servingDesc:'1份(50g, 約3片)', proteinPerServing:6.8 },
+  // === 肉類（接近實際一餐份量）===
+  { id:'meat1', name:'去皮雞胸肉', emoji:'🍗', category:'肉類', proteinPer100g:23.3, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.7 },
+  { id:'meat2', name:'去皮去骨雞腿', emoji:'🍗', category:'肉類', proteinPer100g:19.8, servingG:80, servingDesc:'1支(80g)', proteinPerServing:15.8 },
+  { id:'meat3', name:'棒棒腿', emoji:'🍗', category:'肉類', proteinPer100g:18.9, servingG:60, servingDesc:'1支(60g)', proteinPerServing:11.3 },
+  { id:'meat4', name:'雞絞肉', emoji:'🥩', category:'肉類', proteinPer100g:27.4, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:13.7 },
+  { id:'meat5', name:'豬大里肌', emoji:'🥩', category:'肉類', proteinPer100g:19.2, servingG:50, servingDesc:'1片(50g)', proteinPerServing:9.6 },
+  { id:'meat6', name:'豬小里肌(腰內肉)', emoji:'🥩', category:'肉類', proteinPer100g:21.1, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.6 },
+  { id:'meat7', name:'豬絞肉', emoji:'🥩', category:'肉類', proteinPer100g:18.7, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:9.4 },
+  { id:'meat8', name:'豬肩胛肉', emoji:'🥩', category:'肉類', proteinPer100g:16.5, servingG:50, servingDesc:'1片(50g)', proteinPerServing:8.3 },
+  { id:'meat9', name:'牛後腿腱子心', emoji:'🥩', category:'肉類', proteinPer100g:23.7, servingG:50, servingDesc:'1片(50g)', proteinPerServing:11.9 },
+  { id:'meat10', name:'牛肉火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:19.1, servingG:50, servingDesc:'3片(50g)', proteinPerServing:9.6 },
+  { id:'meat11', name:'牛五花火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:15.7, servingG:50, servingDesc:'3片(50g)', proteinPerServing:7.9 },
+  { id:'meat12', name:'鵝胸肉', emoji:'🦆', category:'肉類', proteinPer100g:23.5, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.8 },
+  { id:'meat13', name:'培根', emoji:'🥓', category:'肉類', proteinPer100g:13.5, servingG:30, servingDesc:'2片(30g)', proteinPerServing:4.1 },
 
-  // === 魚貝類（魚肉 1份 ≈ 35g；蝦以尾計）===
-  { id:'fish1', name:'大西洋鮭魚', emoji:'🐟', category:'魚貝類', proteinPer100g:20.2, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.1 },
-  { id:'fish2', name:'虱目魚', emoji:'🐟', category:'魚貝類', proteinPer100g:21.8, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.6 },
-  { id:'fish3', name:'虱目魚肚', emoji:'🐟', category:'魚貝類', proteinPer100g:17.4, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.0 },
-  { id:'fish4', name:'台灣鯛魚片', emoji:'🐟', category:'魚貝類', proteinPer100g:18.2, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.3 },
-  { id:'fish5', name:'秋刀魚', emoji:'🐟', category:'魚貝類', proteinPer100g:18.8, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.5 },
-  { id:'fish6', name:'鯖魚', emoji:'🐟', category:'魚貝類', proteinPer100g:14.4, servingG:50, servingDesc:'1份(50g)', proteinPerServing:7.2 },
-  { id:'fish7', name:'鮪魚生魚片', emoji:'🍣', category:'魚貝類', proteinPer100g:23.3, servingG:30, servingDesc:'1份(30g, 約3片)', proteinPerServing:7.0 },
-  { id:'fish8', name:'鱸魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.9, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.0 },
-  { id:'fish9', name:'白帶魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.6, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.9 },
+  // === 魚貝類（魚肉 1片約 50g；蝦以尾計）===
+  { id:'fish1', name:'大西洋鮭魚', emoji:'🐟', category:'魚貝類', proteinPer100g:20.2, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.1 },
+  { id:'fish2', name:'虱目魚', emoji:'🐟', category:'魚貝類', proteinPer100g:21.8, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.9 },
+  { id:'fish3', name:'虱目魚肚', emoji:'🐟', category:'魚貝類', proteinPer100g:17.4, servingG:60, servingDesc:'1片(60g)', proteinPerServing:10.4 },
+  { id:'fish4', name:'台灣鯛魚片', emoji:'🐟', category:'魚貝類', proteinPer100g:18.2, servingG:50, servingDesc:'1片(50g)', proteinPerServing:9.1 },
+  { id:'fish5', name:'秋刀魚', emoji:'🐟', category:'魚貝類', proteinPer100g:18.8, servingG:60, servingDesc:'半條(60g)', proteinPerServing:11.3 },
+  { id:'fish6', name:'鯖魚', emoji:'🐟', category:'魚貝類', proteinPer100g:14.4, servingG:60, servingDesc:'1片(60g)', proteinPerServing:8.6 },
+  { id:'fish7', name:'鮪魚生魚片', emoji:'🍣', category:'魚貝類', proteinPer100g:23.3, servingG:50, servingDesc:'5片(50g)', proteinPerServing:11.7 },
+  { id:'fish8', name:'鱸魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.9, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.0 },
+  { id:'fish9', name:'白帶魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.6, servingG:50, servingDesc:'1段(50g)', proteinPerServing:9.8 },
   { id:'fish10', name:'草蝦', emoji:'🦐', category:'魚貝類', proteinPer100g:9.7, servingG:25, servingDesc:'2尾(25g)', proteinPerServing:2.4 },
   { id:'fish11', name:'火燒蝦', emoji:'🦐', category:'魚貝類', proteinPer100g:17.1, servingG:25, servingDesc:'2尾(25g)', proteinPerServing:4.3 },
   { id:'fish12', name:'文蛤', emoji:'🐚', category:'魚貝類', proteinPer100g:7.6, servingG:100, servingDesc:'1份(100g, 約10顆)', proteinPerServing:7.6 },
@@ -1154,7 +1154,7 @@ let currentMemberId = null;
 let selectedAvatar = null;
 
 const AVATARS = [
-  { emoji: '👨🏻', label: '爸爸' },
+  { emoji: '🧑🏻', label: '爸爸' },
   { emoji: '👩🏻', label: '媽媽' },
   { emoji: '👦🏻', label: '男孩' },
   { emoji: '👧🏻', label: '女孩' },
