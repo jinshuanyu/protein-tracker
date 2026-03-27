@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全家人的蛋白質任務 | Family Protein Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+:root {
+  --primary: #FF8C42;
+  --primary-light: #FFB380;
+  --primary-dark: #E67330;
+  --success: #2ECC71;
+  --success-light: #A8E6CF;
+  --danger: #FF6B6B;
+  --bg: #FFF9F0;
+  --bg-card: #FFFFFF;
+  --text: #2D3436;
+  --text-light: #636E72;
+  --text-muted: #B2BEC3;
+  --shadow: 0 4px 15px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 25px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #FF6B35 100%);
+  color: white;
+  padding: 20px 16px 16px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(255,140,66,0.3);
+}
+
+.app-header h1 {
+  font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.app-header p {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ===== Screen Management ===== */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== Family Hub ===== */
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.member-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.member-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--primary-light);
+}
+
+.member-card .avatar {
+  font-size: 2.5rem;
+  margin-bottom: 6px;
+}
+
+.member-card .name {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.member-card .info {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.member-card .protein-target {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.member-card .delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--danger);
+  color: white;
+  font-size: 0.7rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.member-card:hover .delete-btn { opacity: 1; }
+
+.member-card .plate-hint {
+  font-size: 0.75rem;
+  color: var(--primary);
+  margin-top: 6px;
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.member-card:hover .plate-hint { opacity: 1; }
+
+/* Add member card */
+.add-member-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px dashed var(--primary-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+}
+
+.add-member-card:hover {
+  border-color: var(--primary);
+  background: #FFF5EB;
+  transform: translateY(-3px);
+}
+
+.add-member-card .plus-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.add-member-card span {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal h3 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.avatar-selector {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.avatar-option {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #eee;
+  background: var(--bg);
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-option.selected {
+  border-color: var(--primary);
+  background: #FFF5EB;
+  transform: scale(1.1);
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  color: var(--text-light);
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #eee;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.slider-group {
+  margin-bottom: 14px;
+}
+
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  color: var(--text-light);
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.calc-preview {
+  background: linear-gradient(135deg, #FFF5EB, #FFE8D6);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.calc-preview .target-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  font-family: 'Nunito', sans-serif;
+}
+
+.calc-preview .target-label {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,140,66,0.4); }
+
+.btn-secondary {
+  background: #eee;
+  color: var(--text-light);
+  margin-top: 8px;
+}
+
+/* ===== Family Overview Button ===== */
+.overview-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--success), #27AE60);
+  color: white;
+  margin-top: 8px;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.overview-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(46,204,113,0.4); }
+.overview-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ===== Plate Screen ===== */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text-light);
+  margin-bottom: 16px;
+  transition: var(--transition);
+}
+
+.back-btn:hover { color: var(--primary); }
+
+.plate-header {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.plate-header .avatar { font-size: 3rem; }
+
+.plate-header .member-info { flex: 1; }
+.plate-header .member-info .name { font-weight: 700; font-size: 1.1rem; }
+.plate-header .member-info .detail { font-size: 0.85rem; color: var(--text-light); }
+
+/* Progress Ring */
+.progress-ring-container {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+  width: 80px;
+  height: 80px;
+}
+
+.progress-ring-bg {
+  fill: none;
+  stroke: #eee;
+  stroke-width: 8;
+}
+
+.progress-ring-fill {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s;
+}
+
+.progress-ring-fill.complete {
+  stroke: var(--success);
+}
+
+.progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-text .pct {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text);
+}
+
+.progress-text .pct-unit {
+  font-size: 0.6rem;
+  color: var(--text-light);
+}
+
+/* Protein bar under plate header */
+.protein-bar-section {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.protein-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.protein-bar-label .current { font-weight: 900; color: var(--primary); font-family: 'Nunito', sans-serif; }
+.protein-bar-label .target { color: var(--text-light); }
+
+.protein-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #eee;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.protein-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  border-radius: 6px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+  max-width: 100%;
+}
+
+.protein-bar-fill.complete {
+  background: linear-gradient(90deg, var(--success-light), var(--success));
+}
+
+/* ===== Plate Food List ===== */
+.plate-foods {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  min-height: 80px;
+}
+
+.plate-foods h4 {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: var(--text-light);
+}
+
+.plate-food-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+  animation: fadeSlideIn 0.3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.plate-food-item:last-child { border-bottom: none; }
+.plate-food-item .food-emoji { font-size: 1.5rem; flex-shrink: 0; }
+
+.plate-food-item .food-info { flex: 1; }
+.plate-food-item .food-name { font-weight: 700; font-size: 0.9rem; }
+.plate-food-item .food-detail { font-size: 0.75rem; color: var(--text-light); }
+
+.plate-food-item .qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #eee;
+  background: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+.qty-btn.remove { border-color: var(--danger); color: var(--danger); font-size: 0.8rem; }
+.qty-btn.remove:hover { background: var(--danger); color: white; }
+
+.qty-num {
+  font-weight: 900;
+  font-size: 1rem;
+  min-width: 24px;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+}
+
+.plate-food-item .food-protein {
+  font-weight: 900;
+  color: var(--primary);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  min-width: 50px;
+  text-align: right;
+}
+
+.empty-plate {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+}
+
+.empty-plate .empty-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.empty-plate p { font-size: 0.9rem; }
+
+/* ===== Food Selector ===== */
+.food-selector {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 80px;
+}
+
+.food-selector h4 {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  color: var(--text-light);
+}
+
+.food-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.food-tabs::-webkit-scrollbar { display: none; }
+
+.food-tab {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid #eee;
+  background: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+  color: var(--text-light);
+}
+
+.food-tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.food-card {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+}
+
+.food-card:hover {
+  border-color: var(--primary-light);
+  background: #FFF5EB;
+  transform: translateY(-2px);
+}
+
+.food-card:active {
+  transform: scale(0.95);
+}
+
+.food-card .food-emoji { font-size: 2rem; margin-bottom: 4px; }
+.food-card .food-name { font-weight: 700; font-size: 0.85rem; margin-bottom: 2px; }
+
+.food-card .food-serving {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.food-card .food-protein-badge {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 4px;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Bounce animation on add */
+@keyframes bounceAdd {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.9); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.food-card.just-added {
+  animation: bounceAdd 0.4s ease;
+}
+
+/* ===== Overview Screen ===== */
+.overview-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.overview-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.overview-member .avatar { font-size: 2rem; }
+.overview-member .name { font-weight: 700; flex: 1; }
+
+.overview-member .status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.overview-member .status-badge.complete {
+  background: var(--success-light);
+  color: #27AE60;
+}
+
+.overview-member .status-badge.incomplete {
+  background: #FFE0D0;
+  color: var(--primary-dark);
+}
+
+.overview-bar {
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.overview-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.overview-detail {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-top: 6px;
+}
+
+/* Shopping list */
+.shopping-section {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.shopping-section h3 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.shopping-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+.shopping-item .emoji { font-size: 1.3rem; }
+.shopping-item .item-info { flex: 1; }
+.shopping-item .item-name { font-weight: 700; font-size: 0.85rem; }
+.shopping-item .item-qty { font-size: 0.75rem; color: var(--text-light); }
+
+/* Screenshot area */
+#shopping-capture {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+#shopping-capture .capture-header {
+  text-align: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #eee;
+}
+
+#shopping-capture .capture-header h3 {
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+#shopping-capture .capture-header p {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.download-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.download-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(108,92,231,0.4); }
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 300;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 400px) {
+  .member-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .food-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .plate-header { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .plate-header .member-info { text-align: center; flex-basis: 100%; }
+}
+
+@media (min-width: 401px) and (max-width: 640px) {
+  .food-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Data source footer */
+.data-source {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <h1>🥚 全家人的蛋白質任務</h1>
+  <p>Family Protein Tracker</p>
+</header>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== Screen: Family Hub ===== -->
+<div class="screen active" id="screen-hub">
+  <div class="container">
+    <div class="section-title"><i class="fa-solid fa-users"></i> 家庭成員</div>
+    <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:12px;">先新增家人，再<strong>點擊頭像</strong>幫每個人搭配今天的蛋白質餐盤 🍽️</p>
+    <div class="member-grid" id="member-grid">
+      <!-- Members rendered here -->
+      <div class="add-member-card" onclick="openAddModal()">
+        <div class="plus-icon"><i class="fa-solid fa-plus"></i></div>
+        <span>新增成員</span>
+      </div>
+    </div>
+
+    <button class="overview-btn" id="overview-btn" onclick="showOverview()" disabled>
+      <i class="fa-solid fa-clipboard-list"></i> 全家總覽 & 採買清單
+    </button>
+
+    <div class="data-source">
+      資料來源：食品營養成分資料庫 2024 UPDATE2（衛生福利部食品藥物管理署）<br>
+      蛋白質數值為每 100g 可食部分粗蛋白含量，已換算為日常食用份量
+    </div>
+  </div>
+</div>
+
+<!-- ===== Screen: Plate ===== -->
+<div class="screen" id="screen-plate">
+  <div class="container">
+    <button class="back-btn" onclick="showHub()"><i class="fa-solid fa-arrow-left"></i> 返回成員列表</button>
+
+    <div class="plate-header" id="plate-header">
+      <div class="avatar" id="plate-avatar"></div>
+      <div class="member-info">
+        <div class="name" id="plate-name"></div>
+        <div class="detail" id="plate-detail"></div>
+      </div>
+      <div class="progress-ring-container">
+        <svg class="progress-ring" viewBox="0 0 80 80">
+          <circle class="progress-ring-bg" cx="40" cy="40" r="34"></circle>
+          <circle class="progress-ring-fill" id="progress-ring-fill" cx="40" cy="40" r="34" stroke-dasharray="213.63" stroke-dashoffset="213.63"></circle>
+        </svg>
+        <div class="progress-text">
+          <span class="pct" id="progress-pct">0</span>
+          <span class="pct-unit">%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="protein-bar-section">
+      <div class="protein-bar-label">
+        <span>已攝取 <span class="current" id="bar-current">0g</span></span>
+        <span class="target">目標 <span id="bar-target">0g</span></span>
+      </div>
+      <div class="protein-bar-track">
+        <div class="protein-bar-fill" id="bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="plate-foods" id="plate-foods">
+      <h4><i class="fa-solid fa-utensils"></i> 今日餐盤</h4>
+      <div id="plate-food-list">
+        <div class="empty-plate">
+          <div class="empty-icon">🍽️</div>
+          <p>點擊下方食物加入餐盤吧！</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-selector">
+      <h4><i class="fa-solid fa-carrot"></i> 選擇食物</h4>
+      <div class="food-tabs" id="food-tabs"></div>
+      <div class="food-grid" id="food-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Screen: Overview ===== -->
+<div class="screen" id="screen-overview">
+  <div class="container">
+    <button class="back-btn" onclick="showHub()"><i class="fa-solid fa-arrow-left"></i> 返回成員列表</button>
+
+    <div class="section-title"><i class="fa-solid fa-chart-pie"></i> 全家達標狀態</div>
+    <div id="overview-members"></div>
+
+    <div class="shopping-section">
+      <h3>🛒 今日家庭高蛋白採買圖</h3>
+      <div id="shopping-capture">
+        <div class="capture-header">
+          <h3>🛒 今日採買清單</h3>
+          <p id="capture-date"></p>
+        </div>
+        <div class="shopping-list" id="shopping-list"></div>
+      </div>
+      <button class="download-btn" onclick="downloadShoppingList()" style="margin-top:16px">
+        <i class="fa-solid fa-camera"></i> 下載採買圖到手機
+      </button>
+    </div>
+
+    <div class="data-source">
+      資料來源：食品營養成分資料庫 2024 UPDATE2（衛生福利部食品藥物管理署）
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add Member Modal ===== -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3>👨‍👩‍👧‍👦 新增家庭成員</h3>
+
+    <div class="avatar-selector" id="avatar-selector"></div>
+
+    <div class="form-group">
+      <label>稱呼</label>
+      <input type="text" id="input-name" placeholder="例如：爸爸、小明" maxlength="10">
+    </div>
+
+    <div class="form-group">
+      <label>性別</label>
+      <select id="input-sex">
+        <option value="male">男</option>
+        <option value="female">女</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>年齡</label>
+      <input type="number" id="input-age" placeholder="歲" min="1" max="120" inputmode="numeric">
+    </div>
+
+    <div class="form-group">
+      <label>體重 (kg)</label>
+      <input type="number" id="input-weight" placeholder="公斤" min="5" max="200" step="0.5" inputmode="decimal">
+    </div>
+
+    <div class="slider-group" id="slider-group" style="display:none">
+      <label>
+        <span>活力滑桿</span>
+        <span id="slider-value">1.1 g/kg</span>
+      </label>
+      <input type="range" id="input-ratio" min="1.1" max="1.6" step="0.05" value="1.1" oninput="updateSlider()">
+      <div class="slider-labels">
+        <span>日常保養 1.1</span>
+        <span>增肌/高活動 1.6</span>
+      </div>
+    </div>
+
+    <div class="calc-preview" id="calc-preview">
+      <div class="target-label">預估每日蛋白質目標</div>
+      <div class="target-value" id="preview-target">-- g</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveMember()">確認新增</button>
+    <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+  </div>
+</div>
+
+<script>
+/* ===== Food Database ===== */
+/* 資料來源：食品營養成分資料庫 2024 UPDATE2（衛生福利部食品藥物管理署）
+   蛋白質為粗蛋白(g)/100g
+   份量參考：衛福部「每日飲食指南」豆魚蛋肉類 1份 ≈ 7g 蛋白質
+   乳品類 1份 = 240ml 鮮乳 ≈ 8g；堅果種子 1份 = 1湯匙(約10g) */
+const FOODS = [
+  // === 蛋類 ===
+  { id:'egg1', name:'雞蛋', emoji:'🥚', category:'蛋類', proteinPer100g:12.7, servingG:55, servingDesc:'1顆(55g)', proteinPerServing:7.0 },
+  { id:'egg2', name:'鴨蛋', emoji:'🥚', category:'蛋類', proteinPer100g:13.1, servingG:65, servingDesc:'1顆(65g)', proteinPerServing:8.5 },
+  { id:'egg3', name:'鵪鶉蛋', emoji:'🥚', category:'蛋類', proteinPer100g:12.7, servingG:10, servingDesc:'1顆(10g)', proteinPerServing:1.3 },
+  { id:'egg4', name:'雞蛋白', emoji:'🥚', category:'蛋類', proteinPer100g:11.2, servingG:35, servingDesc:'1顆蛋白(35g)', proteinPerServing:3.9 },
+
+  // === 豆類（1份 ≈ 7g 蛋白質）===
+  { id:'bean1', name:'板豆腐', emoji:'🧊', category:'豆類', proteinPer100g:8.5, servingG:80, servingDesc:'1份(80g, 約3格)', proteinPerServing:6.8 },
+  { id:'bean2', name:'嫩豆腐', emoji:'🧊', category:'豆類', proteinPer100g:4.9, servingG:140, servingDesc:'1份(140g, 半盒)', proteinPerServing:6.9 },
+  { id:'bean3', name:'百頁豆腐', emoji:'🧊', category:'豆類', proteinPer100g:13.4, servingG:50, servingDesc:'1份(50g)', proteinPerServing:6.7 },
+  { id:'bean4', name:'豆漿(無糖)', emoji:'🥛', category:'豆類', proteinPer100g:3.6, servingG:190, servingDesc:'1杯(190ml)', proteinPerServing:6.8 },
+  { id:'bean5', name:'毛豆仁', emoji:'🫛', category:'豆類', proteinPer100g:14.6, servingG:50, servingDesc:'1份(50g)', proteinPerServing:7.3 },
+  { id:'bean6', name:'五香豆干', emoji:'🟫', category:'豆類', proteinPer100g:19.3, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.7 },
+  { id:'bean7', name:'豆腐皮(豆皮)', emoji:'🟡', category:'豆類', proteinPer100g:25.3, servingG:30, servingDesc:'1份(30g, 1張)', proteinPerServing:7.6 },
+  { id:'bean8', name:'小三角油豆腐', emoji:'🟫', category:'豆類', proteinPer100g:12.7, servingG:55, servingDesc:'1份(55g, 約2塊)', proteinPerServing:7.0 },
+  { id:'bean9', name:'天貝', emoji:'🟫', category:'豆類', proteinPer100g:23.6, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
+  { id:'bean10', name:'凍豆腐', emoji:'🧊', category:'豆類', proteinPer100g:12.9, servingG:55, servingDesc:'1份(55g)', proteinPerServing:7.1 },
+  { id:'bean11', name:'雞蛋豆腐', emoji:'🧊', category:'豆類', proteinPer100g:6.9, servingG:100, servingDesc:'1份(100g)', proteinPerServing:6.9 },
+
+  // === 肉類（1份 ≈ 7g 蛋白質，生重約 30-40g）===
+  { id:'meat1', name:'去皮雞胸肉', emoji:'🍗', category:'肉類', proteinPer100g:23.3, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.0 },
+  { id:'meat2', name:'去皮去骨雞腿', emoji:'🍗', category:'肉類', proteinPer100g:19.8, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.9 },
+  { id:'meat3', name:'棒棒腿', emoji:'🍗', category:'肉類', proteinPer100g:18.9, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.6 },
+  { id:'meat4', name:'雞絞肉', emoji:'🥩', category:'肉類', proteinPer100g:27.4, servingG:25, servingDesc:'1份(25g)', proteinPerServing:6.9 },
+  { id:'meat5', name:'豬大里肌', emoji:'🥩', category:'肉類', proteinPer100g:19.2, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.7 },
+  { id:'meat6', name:'豬小里肌(腰內肉)', emoji:'🥩', category:'肉類', proteinPer100g:21.1, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.4 },
+  { id:'meat7', name:'豬絞肉', emoji:'🥩', category:'肉類', proteinPer100g:18.7, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.5 },
+  { id:'meat8', name:'豬肩胛肉', emoji:'🥩', category:'肉類', proteinPer100g:16.5, servingG:40, servingDesc:'1份(40g)', proteinPerServing:6.6 },
+  { id:'meat9', name:'牛後腿腱子心', emoji:'🥩', category:'肉類', proteinPer100g:23.7, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
+  { id:'meat10', name:'牛肉火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:19.1, servingG:35, servingDesc:'1份(35g, 約2片)', proteinPerServing:6.7 },
+  { id:'meat11', name:'牛五花火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:15.7, servingG:45, servingDesc:'1份(45g, 約3片)', proteinPerServing:7.1 },
+  { id:'meat12', name:'鵝胸肉', emoji:'🦆', category:'肉類', proteinPer100g:23.5, servingG:30, servingDesc:'1份(30g)', proteinPerServing:7.1 },
+  { id:'meat13', name:'培根', emoji:'🥓', category:'肉類', proteinPer100g:13.5, servingG:50, servingDesc:'1份(50g, 約3片)', proteinPerServing:6.8 },
+
+  // === 魚貝類（魚肉 1份 ≈ 35g；蝦以尾計）===
+  { id:'fish1', name:'大西洋鮭魚', emoji:'🐟', category:'魚貝類', proteinPer100g:20.2, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.1 },
+  { id:'fish2', name:'虱目魚', emoji:'🐟', category:'魚貝類', proteinPer100g:21.8, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.6 },
+  { id:'fish3', name:'虱目魚肚', emoji:'🐟', category:'魚貝類', proteinPer100g:17.4, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.0 },
+  { id:'fish4', name:'台灣鯛魚片', emoji:'🐟', category:'魚貝類', proteinPer100g:18.2, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.3 },
+  { id:'fish5', name:'秋刀魚', emoji:'🐟', category:'魚貝類', proteinPer100g:18.8, servingG:40, servingDesc:'1份(40g)', proteinPerServing:7.5 },
+  { id:'fish6', name:'鯖魚', emoji:'🐟', category:'魚貝類', proteinPer100g:14.4, servingG:50, servingDesc:'1份(50g)', proteinPerServing:7.2 },
+  { id:'fish7', name:'鮪魚生魚片', emoji:'🍣', category:'魚貝類', proteinPer100g:23.3, servingG:30, servingDesc:'1份(30g, 約3片)', proteinPerServing:7.0 },
+  { id:'fish8', name:'鱸魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.9, servingG:35, servingDesc:'1份(35g)', proteinPerServing:7.0 },
+  { id:'fish9', name:'白帶魚', emoji:'🐟', category:'魚貝類', proteinPer100g:19.6, servingG:35, servingDesc:'1份(35g)', proteinPerServing:6.9 },
+  { id:'fish10', name:'草蝦', emoji:'🦐', category:'魚貝類', proteinPer100g:9.7, servingG:25, servingDesc:'2尾(25g)', proteinPerServing:2.4 },
+  { id:'fish11', name:'火燒蝦', emoji:'🦐', category:'魚貝類', proteinPer100g:17.1, servingG:25, servingDesc:'2尾(25g)', proteinPerServing:4.3 },
+  { id:'fish12', name:'文蛤', emoji:'🐚', category:'魚貝類', proteinPer100g:7.6, servingG:100, servingDesc:'1份(100g, 約10顆)', proteinPerServing:7.6 },
+  { id:'fish13', name:'蚵仔(牡蠣)', emoji:'🦪', category:'魚貝類', proteinPer100g:9.4, servingG:70, servingDesc:'1份(70g, 約6顆)', proteinPerServing:6.6 },
+  { id:'fish14', name:'台灣蜆', emoji:'🐚', category:'魚貝類', proteinPer100g:8.9, servingG:80, servingDesc:'1份(80g)', proteinPerServing:7.1 },
+
+  // === 乳品類（1份 = 240ml 鮮乳 ≈ 8g 蛋白質）===
+  { id:'dairy1', name:'全脂鮮乳', emoji:'🥛', category:'乳品類', proteinPer100g:3.1, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:7.4 },
+  { id:'dairy2', name:'低脂鮮乳', emoji:'🥛', category:'乳品類', proteinPer100g:3.3, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:7.9 },
+  { id:'dairy3', name:'保久乳', emoji:'🥛', category:'乳品類', proteinPer100g:3.0, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:7.2 },
+  { id:'dairy4', name:'鮮羊乳', emoji:'🥛', category:'乳品類', proteinPer100g:3.4, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:8.2 },
+  { id:'dairy5', name:'優格(全脂)', emoji:'🍦', category:'乳品類', proteinPer100g:4.1, servingG:210, servingDesc:'1杯(210g)', proteinPerServing:8.6 },
+  { id:'dairy6', name:'起司片', emoji:'🧀', category:'乳品類', proteinPer100g:18.3, servingG:20, servingDesc:'1片(20g)', proteinPerServing:3.7 },
+  { id:'dairy7', name:'刨絲起司', emoji:'🧀', category:'乳品類', proteinPer100g:25.1, servingG:20, servingDesc:'1匙(20g)', proteinPerServing:5.0 },
+
+  // === 堅果及其他（堅果 1份 = 1湯匙約 10g）===
+  { id:'nut1', name:'花生仁', emoji:'🥜', category:'其他', proteinPer100g:28.8, servingG:10, servingDesc:'1份(10g)', proteinPerServing:2.9 },
+  { id:'nut2', name:'腰果', emoji:'🥜', category:'其他', proteinPer100g:18.3, servingG:10, servingDesc:'1份(10g)', proteinPerServing:1.8 },
+  { id:'nut3', name:'核桃', emoji:'🥜', category:'其他', proteinPer100g:15.4, servingG:10, servingDesc:'1份(10g)', proteinPerServing:1.5 },
+  { id:'nut4', name:'黑芝麻(熟)', emoji:'⚫', category:'其他', proteinPer100g:17.3, servingG:10, servingDesc:'1份(10g)', proteinPerServing:1.7 },
+  { id:'nut5', name:'麵筋', emoji:'🟤', category:'其他', proteinPer100g:42.5, servingG:15, servingDesc:'1份(15g)', proteinPerServing:6.4 },
+];
+
+const CATEGORIES = ['蛋類', '豆類', '肉類', '魚貝類', '乳品類', '其他'];
+
+/* ===== App State ===== */
+let members = [];
+let currentMemberId = null;
+let selectedAvatar = null;
+
+const AVATARS = [
+  { emoji: '👨🏻', label: '爸爸' },
+  { emoji: '👩🏻', label: '媽媽' },
+  { emoji: '👦🏻', label: '男孩' },
+  { emoji: '👧🏻', label: '女孩' },
+  { emoji: '👶🏻', label: '幼兒' },
+  { emoji: '👴🏻', label: '爺爺' },
+  { emoji: '👵🏻', label: '奶奶' },
+];
+
+/* ===== Protein Calculation ===== */
+function calcProteinRatio(age, sex, isAdult) {
+  if (isAdult) return 1.1; // default for adults, user can adjust
+  if (age >= 1 && age <= 3) return 1.2;
+  if (age >= 4 && age <= 9) return 1.15;
+  if (age >= 10 && age <= 12) return sex === 'male' ? 1.4 : 1.3;
+  if (age >= 13 && age <= 18) return 1.2;
+  return 1.1;
+}
+
+function isAdultAge(age) {
+  return age >= 19;
+}
+
+/* ===== Render Functions ===== */
+function renderHub() {
+  const grid = document.getElementById('member-grid');
+  const addCard = grid.querySelector('.add-member-card');
+
+  // Remove all member cards
+  grid.querySelectorAll('.member-card').forEach(el => el.remove());
+
+  members.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'member-card';
+    card.onclick = () => openPlate(m.id);
+
+    const totalProtein = getMemberTotalProtein(m.id);
+    const pct = Math.min(100, Math.round(totalProtein / m.target * 100));
+
+    card.innerHTML = `
+      <button class="delete-btn" onclick="event.stopPropagation(); deleteMember('${m.id}')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="avatar">${m.avatar}</div>
+      <div class="name">${m.name}</div>
+      <div class="info">${m.age}歲 · ${m.weight}kg</div>
+      <div class="protein-target">${Math.round(m.target)}g / 天</div>
+      <div class="plate-hint">${pct > 0 ? `已達 ${pct}%` : '點擊配餐 →'}</div>
+    `;
+
+    if (pct > 0) card.querySelector('.plate-hint').style.opacity = '1';
+    if (pct >= 100) card.querySelector('.protein-target').style.background = 'linear-gradient(135deg, #2ECC71, #27AE60)';
+
+    grid.insertBefore(card, addCard);
+  });
+
+  // Hide add card if 6 members
+  addCard.style.display = members.length >= 6 ? 'none' : '';
+
+  // Enable/disable overview button
+  document.getElementById('overview-btn').disabled = members.length === 0;
+}
+
+function getMemberTotalProtein(memberId) {
+  const m = members.find(x => x.id === memberId);
+  if (!m) return 0;
+  return m.plate.reduce((sum, item) => sum + item.qty * item.proteinPerServing, 0);
+}
+
+/* ===== Modal ===== */
+function openAddModal() {
+  selectedAvatar = null;
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-sex').value = 'male';
+  document.getElementById('input-age').value = '';
+  document.getElementById('input-weight').value = '';
+  document.getElementById('input-ratio').value = 1.1;
+  document.getElementById('slider-group').style.display = 'none';
+  document.getElementById('preview-target').textContent = '-- g';
+
+  // Render avatar selector
+  const sel = document.getElementById('avatar-selector');
+  sel.innerHTML = AVATARS.map(a => `
+    <div class="avatar-option" data-emoji="${a.emoji}" onclick="selectAvatar(this, '${a.emoji}', '${a.label}')">
+      ${a.emoji}
+    </div>
+  `).join('');
+
+  document.getElementById('add-modal').classList.add('active');
+
+  // Attach live calc listeners
+  ['input-age', 'input-weight', 'input-sex'].forEach(id => {
+    document.getElementById(id).oninput = liveCalc;
+  });
+}
+
+function selectAvatar(el, emoji, label) {
+  document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = emoji;
+
+  // Auto-fill name if empty
+  const nameInput = document.getElementById('input-name');
+  if (!nameInput.value) nameInput.value = label;
+}
+
+function updateSlider() {
+  const v = parseFloat(document.getElementById('input-ratio').value);
+  document.getElementById('slider-value').textContent = v.toFixed(2) + ' g/kg';
+  liveCalc();
+}
+
+function liveCalc() {
+  const age = parseInt(document.getElementById('input-age').value);
+  const weight = parseFloat(document.getElementById('input-weight').value);
+  const sex = document.getElementById('input-sex').value;
+
+  const isAdult = isAdultAge(age);
+  document.getElementById('slider-group').style.display = isAdult ? 'block' : 'none';
+
+  if (!age || !weight) {
+    document.getElementById('preview-target').textContent = '-- g';
+    return;
+  }
+
+  let ratio;
+  if (isAdult) {
+    ratio = parseFloat(document.getElementById('input-ratio').value);
+  } else {
+    ratio = calcProteinRatio(age, sex, false);
+  }
+
+  const target = Math.round(weight * ratio);
+  document.getElementById('preview-target').textContent = target + ' g';
+}
+
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('active');
+}
+
+function saveMember() {
+  const name = document.getElementById('input-name').value.trim();
+  const age = parseInt(document.getElementById('input-age').value);
+  const weight = parseFloat(document.getElementById('input-weight').value);
+  const sex = document.getElementById('input-sex').value;
+
+  if (!selectedAvatar) { showToast('請選擇一個大頭貼'); return; }
+  if (!name) { showToast('請輸入稱呼'); return; }
+  if (!age || age < 1) { showToast('請輸入正確年齡'); return; }
+  if (!weight || weight < 3) { showToast('請輸入正確體重'); return; }
+
+  const isAdult = isAdultAge(age);
+  let ratio;
+  if (isAdult) {
+    ratio = parseFloat(document.getElementById('input-ratio').value);
+  } else {
+    ratio = calcProteinRatio(age, sex, false);
+  }
+
+  const target = Math.round(weight * ratio);
+
+  members.push({
+    id: 'member_' + Date.now(),
+    avatar: selectedAvatar,
+    name,
+    age,
+    weight,
+    sex,
+    ratio,
+    target,
+    plate: [],
+  });
+
+  closeModal();
+  renderHub();
+  showToast(`${name} 已加入！`);
+}
+
+function deleteMember(id) {
+  const m = members.find(x => x.id === id);
+  if (m && confirm(`確定要移除「${m.name}」嗎？`)) {
+    members = members.filter(x => x.id !== id);
+    renderHub();
+  }
+}
+
+/* ===== Plate Screen ===== */
+let currentCategory = '蛋類';
+
+function openPlate(memberId) {
+  currentMemberId = memberId;
+  const m = members.find(x => x.id === memberId);
+  if (!m) return;
+
+  document.getElementById('plate-avatar').textContent = m.avatar;
+  document.getElementById('plate-name').textContent = m.name;
+
+  const isAdult = isAdultAge(m.age);
+  const ratioText = isAdult ? `${m.ratio.toFixed(2)}g/kg` : `${m.ratio}g/kg (${m.age <= 3 ? '幼兒' : m.age <= 9 ? '學童' : m.age <= 12 ? '發育期' : '青春期'})`;
+  document.getElementById('plate-detail').textContent = `${m.age}歲 · ${m.weight}kg · ${ratioText}`;
+
+  document.getElementById('bar-target').textContent = m.target + 'g';
+
+  renderFoodTabs();
+  renderFoodGrid();
+  renderPlateItems();
+  updateProgress();
+  showScreen('plate');
+}
+
+function renderFoodTabs() {
+  const tabs = document.getElementById('food-tabs');
+  tabs.innerHTML = CATEGORIES.map(cat => `
+    <button class="food-tab ${cat === currentCategory ? 'active' : ''}" onclick="switchCategory('${cat}')">${cat}</button>
+  `).join('');
+}
+
+function switchCategory(cat) {
+  currentCategory = cat;
+  renderFoodTabs();
+  renderFoodGrid();
+}
+
+function renderFoodGrid() {
+  const grid = document.getElementById('food-grid');
+  const foods = FOODS.filter(f => f.category === currentCategory);
+
+  grid.innerHTML = foods.map(f => `
+    <div class="food-card" id="fc-${f.id}" onclick="addFood('${f.id}')">
+      <div class="food-emoji">${f.emoji}</div>
+      <div class="food-name">${f.name}</div>
+      <div class="food-serving">${f.servingDesc}</div>
+      <div class="food-protein-badge">${f.proteinPerServing.toFixed(1)}g</div>
+    </div>
+  `).join('');
+}
+
+function addFood(foodId) {
+  const m = members.find(x => x.id === currentMemberId);
+  if (!m) return;
+
+  const food = FOODS.find(f => f.id === foodId);
+  if (!food) return;
+
+  const existing = m.plate.find(p => p.foodId === foodId);
+  if (existing) {
+    existing.qty++;
+  } else {
+    m.plate.push({
+      foodId: food.id,
+      name: food.name,
+      emoji: food.emoji,
+      servingDesc: food.servingDesc,
+      proteinPerServing: food.proteinPerServing,
+      qty: 1,
+    });
+  }
+
+  // Bounce animation
+  const card = document.getElementById('fc-' + foodId);
+  if (card) {
+    card.classList.remove('just-added');
+    void card.offsetWidth; // force reflow
+    card.classList.add('just-added');
+  }
+
+  renderPlateItems();
+  updateProgress();
+  renderHub(); // update hub cards
+}
+
+function changeQty(foodId, delta) {
+  const m = members.find(x => x.id === currentMemberId);
+  if (!m) return;
+
+  const item = m.plate.find(p => p.foodId === foodId);
+  if (!item) return;
+
+  item.qty += delta;
+  if (item.qty <= 0) {
+    m.plate = m.plate.filter(p => p.foodId !== foodId);
+  }
+
+  renderPlateItems();
+  updateProgress();
+  renderHub();
+}
+
+function removeFood(foodId) {
+  const m = members.find(x => x.id === currentMemberId);
+  if (!m) return;
+  m.plate = m.plate.filter(p => p.foodId !== foodId);
+  renderPlateItems();
+  updateProgress();
+  renderHub();
+}
+
+function renderPlateItems() {
+  const m = members.find(x => x.id === currentMemberId);
+  const list = document.getElementById('plate-food-list');
+
+  if (!m || m.plate.length === 0) {
+    list.innerHTML = `<div class="empty-plate"><div class="empty-icon">🍽️</div><p>點擊下方食物加入餐盤吧！</p></div>`;
+    return;
+  }
+
+  list.innerHTML = m.plate.map(item => `
+    <div class="plate-food-item">
+      <div class="food-emoji">${item.emoji}</div>
+      <div class="food-info">
+        <div class="food-name">${item.name}</div>
+        <div class="food-detail">${item.servingDesc} × ${item.qty}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty('${item.foodId}', -1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.foodId}', 1)">+</button>
+        <button class="qty-btn remove" onclick="removeFood('${item.foodId}')"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+      <div class="food-protein">${(item.qty * item.proteinPerServing).toFixed(1)}g</div>
+    </div>
+  `).join('');
+}
+
+function updateProgress() {
+  const m = members.find(x => x.id === currentMemberId);
+  if (!m) return;
+
+  const total = getMemberTotalProtein(m.id);
+  const pct = Math.min(100, Math.round(total / m.target * 100));
+  const circumference = 2 * Math.PI * 34; // r=34
+
+  // Ring
+  const ring = document.getElementById('progress-ring-fill');
+  ring.style.strokeDashoffset = circumference - (circumference * pct / 100);
+  ring.classList.toggle('complete', pct >= 100);
+
+  // Text
+  document.getElementById('progress-pct').textContent = pct;
+
+  // Bar
+  document.getElementById('bar-current').textContent = total.toFixed(1) + 'g';
+  const barFill = document.getElementById('bar-fill');
+  barFill.style.width = pct + '%';
+  barFill.classList.toggle('complete', pct >= 100);
+
+  if (pct >= 100 && !m._notified) {
+    m._notified = true;
+    showToast(`🎉 ${m.name} 蛋白質達標了！`);
+  } else if (pct < 100) {
+    m._notified = false;
+  }
+}
+
+/* ===== Overview Screen ===== */
+function showOverview() {
+  const container = document.getElementById('overview-members');
+  container.innerHTML = '';
+
+  members.forEach(m => {
+    const total = getMemberTotalProtein(m.id);
+    const pct = Math.min(100, Math.round(total / m.target * 100));
+    const isComplete = pct >= 100;
+
+    const card = document.createElement('div');
+    card.className = 'overview-card';
+    card.innerHTML = `
+      <div class="overview-member">
+        <div class="avatar">${m.avatar}</div>
+        <div class="name">${m.name}</div>
+        <span class="status-badge ${isComplete ? 'complete' : 'incomplete'}">
+          ${isComplete ? '✅ 達標' : `${pct}%`}
+        </span>
+      </div>
+      <div class="overview-bar">
+        <div class="overview-bar-fill" style="width:${pct}%;background:${isComplete ? 'var(--success)' : 'var(--primary)'}"></div>
+      </div>
+      <div class="overview-detail">${total.toFixed(1)}g / ${m.target}g</div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Build shopping list
+  buildShoppingList();
+  showScreen('overview');
+}
+
+function buildShoppingList() {
+  const merged = {};
+
+  members.forEach(m => {
+    m.plate.forEach(item => {
+      if (merged[item.foodId]) {
+        merged[item.foodId].qty += item.qty;
+      } else {
+        merged[item.foodId] = { ...item };
+      }
+    });
+  });
+
+  const list = document.getElementById('shopping-list');
+  const items = Object.values(merged);
+
+  if (items.length === 0) {
+    list.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">還沒有食物被加入餐盤喔</p>';
+    return;
+  }
+
+  list.innerHTML = items.map(item => `
+    <div class="shopping-item">
+      <div class="emoji">${item.emoji}</div>
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-qty">${item.servingDesc} × ${item.qty}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Set date
+  const now = new Date();
+  document.getElementById('capture-date').textContent =
+    `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+}
+
+async function downloadShoppingList() {
+  const el = document.getElementById('shopping-capture');
+  try {
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+    });
+    const link = document.createElement('a');
+    link.download = `蛋白質採買清單_${new Date().toISOString().slice(0,10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('📸 採買圖已下載！');
+  } catch (err) {
+    showToast('下載失敗，請嘗試截圖');
+    console.error(err);
+  }
+}
+
+/* ===== Navigation ===== */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showHub() {
+  renderHub();
+  showScreen('hub');
+}
+
+/* ===== Toast ===== */
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+/* ===== Init ===== */
+renderHub();
+</script>
+</body>
+</html>
