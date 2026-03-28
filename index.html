@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>全家人的蛋白質任務 | Family Protein Tracker</title>
+<title>蛋白質吃夠了嗎？| 優質蛋白質換算 × 家庭採買清單</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -896,6 +896,30 @@ body {
   }
 }
 
+/* Grain info box */
+.grain-info {
+  background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #5D4037;
+  border-left: 4px solid #FFB300;
+}
+
+.grain-info strong {
+  color: #E65100;
+}
+
+.grain-info .grain-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Data source footer */
 .data-source {
   text-align: center;
@@ -904,14 +928,67 @@ body {
   color: var(--text-muted);
   margin-bottom: 20px;
 }
+
+/* App Footer */
+.app-footer {
+  text-align: center;
+  padding: 20px 16px 24px;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 0;
+}
+
+.app-footer .sponsor-btn {
+  display: inline-block;
+  padding: 10px 24px;
+  border-radius: 24px;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.app-footer .sponsor-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255,140,66,0.4);
+}
+
+.footer-icons {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0 10px;
+}
+
+.footer-icons a {
+  color: #888;
+  font-size: 1.3rem;
+  transition: color 0.2s;
+  text-decoration: none;
+}
+
+.footer-icons a:hover {
+  color: var(--primary);
+}
+
+.app-footer .copyright {
+  font-size: 0.75rem;
+  color: #888;
+}
 </style>
 </head>
 <body>
 
 <!-- Header -->
 <header class="app-header">
-  <h1>🥚 全家人的蛋白質任務</h1>
-  <p>Family Protein Tracker</p>
+  <h1>🥚 蛋白質吃夠了嗎？</h1>
+  <p>優質蛋白質換算 × 家庭採買清單</p>
 </header>
 
 <!-- Toast -->
@@ -922,6 +999,10 @@ body {
   <div class="container">
     <div class="section-title"><i class="fa-solid fa-users"></i> 家庭成員</div>
     <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:12px;">先新增家人，再<strong>點擊頭像</strong>幫每個人搭配今天的蛋白質餐盤 🍽️</p>
+
+    <div class="grain-info">
+      本工具聚焦<strong>優質蛋白質</strong>（豆魚蛋肉類及乳品類），建議每日蛋白質攝取至少 <strong>½ 以上</strong>來自優質來源。本工具僅供參考，慢性腎臟病或痛風患者，請諮詢醫師或營養師意見。
+    </div>
     <div class="member-grid" id="member-grid">
       <!-- Members rendered here -->
       <div class="add-member-card" onclick="openAddModal()">
@@ -1050,16 +1131,17 @@ body {
       <input type="number" id="input-weight" placeholder="公斤" min="5" max="200" step="0.5" inputmode="decimal">
     </div>
 
-    <div class="slider-group" id="slider-group" style="display:none">
+    <div class="slider-group" id="slider-group">
       <label>
         <span>活力滑桿</span>
         <span id="slider-value">1.1 g/kg</span>
       </label>
       <input type="range" id="input-ratio" min="1.1" max="1.6" step="0.05" value="1.1" oninput="updateSlider()">
       <div class="slider-labels">
-        <span>日常保養 1.1</span>
-        <span>增肌/高活動 1.6</span>
+        <span id="slider-label-min">日常保養 1.1</span>
+        <span id="slider-label-max">增肌/高活動 1.6</span>
       </div>
+      <div id="slider-note" style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;"></div>
     </div>
 
     <div class="calc-preview" id="calc-preview">
@@ -1089,7 +1171,7 @@ const FOODS = [
   { id:'bean1', name:'板豆腐', emoji:'🧊', category:'豆類', proteinPer100g:8.5, servingG:100, servingDesc:'100g(約4格)', proteinPerServing:8.5 },
   { id:'bean2', name:'嫩豆腐', emoji:'🧊', category:'豆類', proteinPer100g:4.9, servingG:100, servingDesc:'100g(約1/3盒)', proteinPerServing:4.9 },
   { id:'bean3', name:'百頁豆腐', emoji:'🧊', category:'豆類', proteinPer100g:13.4, servingG:100, servingDesc:'100g', proteinPerServing:13.4 },
-  { id:'bean4', name:'豆漿(無糖)', emoji:'🥛', category:'豆類', proteinPer100g:3.6, servingG:240, servingDesc:'1杯(240ml)', proteinPerServing:8.6 },
+  { id:'bean4', name:'豆漿(無糖)', emoji:'🥛', category:'豆類', proteinPer100g:3.6, servingG:180, servingDesc:'1杯(180ml)', proteinPerServing:6.5 },
   { id:'bean5', name:'毛豆仁', emoji:'🫛', category:'豆類', proteinPer100g:14.6, servingG:50, servingDesc:'半碗(50g)', proteinPerServing:7.3 },
   { id:'bean6', name:'五香豆干', emoji:'🟫', category:'豆類', proteinPer100g:19.3, servingG:40, servingDesc:'1片(40g)', proteinPerServing:7.7 },
   { id:'bean7', name:'豆腐皮(豆皮)', emoji:'🟡', category:'豆類', proteinPer100g:25.3, servingG:30, servingDesc:'1張(30g)', proteinPerServing:7.6 },
@@ -1099,18 +1181,18 @@ const FOODS = [
   { id:'bean11', name:'雞蛋豆腐', emoji:'🧊', category:'豆類', proteinPer100g:6.9, servingG:100, servingDesc:'100g', proteinPerServing:6.9 },
 
   // === 肉類（接近實際一餐份量）===
-  { id:'meat1', name:'去皮雞胸肉', emoji:'🍗', category:'肉類', proteinPer100g:23.3, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.7 },
-  { id:'meat2', name:'去皮去骨雞腿', emoji:'🍗', category:'肉類', proteinPer100g:19.8, servingG:80, servingDesc:'1支(80g)', proteinPerServing:15.8 },
+  { id:'meat1', name:'去皮雞胸肉', emoji:'🐔', category:'肉類', proteinPer100g:23.3, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.7 },
+  { id:'meat2', name:'去皮去骨雞腿', emoji:'🐔', category:'肉類', proteinPer100g:19.8, servingG:80, servingDesc:'1支(80g)', proteinPerServing:15.8 },
   { id:'meat3', name:'棒棒腿', emoji:'🍗', category:'肉類', proteinPer100g:18.9, servingG:60, servingDesc:'1支(60g)', proteinPerServing:11.3 },
-  { id:'meat4', name:'雞絞肉', emoji:'🥩', category:'肉類', proteinPer100g:27.4, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:13.7 },
-  { id:'meat5', name:'豬大里肌', emoji:'🥩', category:'肉類', proteinPer100g:19.2, servingG:50, servingDesc:'1片(50g)', proteinPerServing:9.6 },
-  { id:'meat6', name:'豬小里肌(腰內肉)', emoji:'🥩', category:'肉類', proteinPer100g:21.1, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.6 },
-  { id:'meat7', name:'豬絞肉', emoji:'🥩', category:'肉類', proteinPer100g:18.7, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:9.4 },
-  { id:'meat8', name:'豬肩胛肉', emoji:'🥩', category:'肉類', proteinPer100g:16.5, servingG:50, servingDesc:'1片(50g)', proteinPerServing:8.3 },
-  { id:'meat9', name:'牛後腿腱子心', emoji:'🥩', category:'肉類', proteinPer100g:23.7, servingG:50, servingDesc:'1片(50g)', proteinPerServing:11.9 },
-  { id:'meat10', name:'牛肉火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:19.1, servingG:50, servingDesc:'3片(50g)', proteinPerServing:9.6 },
-  { id:'meat11', name:'牛五花火鍋片', emoji:'🥩', category:'肉類', proteinPer100g:15.7, servingG:50, servingDesc:'3片(50g)', proteinPerServing:7.9 },
-  { id:'meat12', name:'鵝胸肉', emoji:'🦆', category:'肉類', proteinPer100g:23.5, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.8 },
+  { id:'meat4', name:'雞絞肉', emoji:'🐔', category:'肉類', proteinPer100g:27.4, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:13.7 },
+  { id:'meat5', name:'豬大里肌', emoji:'🐷', category:'肉類', proteinPer100g:19.2, servingG:50, servingDesc:'1片(50g)', proteinPerServing:9.6 },
+  { id:'meat6', name:'豬小里肌(腰內肉)', emoji:'🐷', category:'肉類', proteinPer100g:21.1, servingG:50, servingDesc:'1片(50g)', proteinPerServing:10.6 },
+  { id:'meat7', name:'豬絞肉', emoji:'🐷', category:'肉類', proteinPer100g:18.7, servingG:50, servingDesc:'一匙(50g)', proteinPerServing:9.4 },
+  { id:'meat8', name:'豬肩胛肉', emoji:'🐷', category:'肉類', proteinPer100g:16.5, servingG:50, servingDesc:'1片(50g)', proteinPerServing:8.3 },
+  { id:'meat9', name:'牛後腿腱子心', emoji:'🐮', category:'肉類', proteinPer100g:23.7, servingG:50, servingDesc:'1片(50g)', proteinPerServing:11.9 },
+  { id:'meat10', name:'牛肉火鍋片', emoji:'🐮', category:'肉類', proteinPer100g:19.1, servingG:50, servingDesc:'3片(50g)', proteinPerServing:9.6 },
+  { id:'meat11', name:'牛五花火鍋片', emoji:'🐮', category:'肉類', proteinPer100g:15.7, servingG:50, servingDesc:'3片(50g)', proteinPerServing:7.9 },
+  { id:'meat12', name:'鵝胸肉', emoji:'🦢', category:'肉類', proteinPer100g:23.5, servingG:50, servingDesc:'半片(50g)', proteinPerServing:11.8 },
   { id:'meat13', name:'培根', emoji:'🥓', category:'肉類', proteinPer100g:13.5, servingG:30, servingDesc:'2片(30g)', proteinPerServing:4.1 },
 
   // === 魚貝類（魚肉 1片約 50g；蝦以尾計）===
@@ -1228,8 +1310,11 @@ function openAddModal() {
   document.getElementById('input-sex').value = 'male';
   document.getElementById('input-age').value = '';
   document.getElementById('input-weight').value = '';
-  document.getElementById('input-ratio').value = 1.1;
-  document.getElementById('slider-group').style.display = 'none';
+  const slider = document.getElementById('input-ratio');
+  slider.value = 1.1;
+  slider._userTouched = false;
+  document.getElementById('slider-value').textContent = '1.10 g/kg';
+  document.getElementById('slider-note').textContent = '';
   document.getElementById('preview-target').textContent = '-- g';
 
   // Render avatar selector
@@ -1259,9 +1344,21 @@ function selectAvatar(el, emoji, label) {
 }
 
 function updateSlider() {
-  const v = parseFloat(document.getElementById('input-ratio').value);
+  const slider = document.getElementById('input-ratio');
+  slider._userTouched = true;
+  const v = parseFloat(slider.value);
   document.getElementById('slider-value').textContent = v.toFixed(2) + ' g/kg';
   liveCalc();
+}
+
+function getSliderConfig(age, sex) {
+  if (!age) return { def: 1.1, min: '日常保養 1.1', max: '增肌/高活動 1.6', note: '' };
+  if (age >= 65) return { def: 1.2, min: '基本維持 1.1', max: '肌少症預防 1.6', note: '國際 ESPEN / PROT-AGE 研究建議：老年人 1.0-1.5 g/kg' };
+  if (age >= 19) return { def: 1.1, min: '日常保養 1.1', max: '增肌/高活動 1.6', note: '台灣 DRI 建議 1.1 g/kg；運動族群可視需求提高' };
+  if (age >= 13) return { def: 1.2, min: '基本成長 1.1', max: '高運動量 1.6', note: '青少年運動員可達 1.4-1.6 g/kg（ACSM 建議）' };
+  if (age >= 10) return { def: sex === 'male' ? 1.4 : 1.3, min: '基本發育 1.1', max: '高活動量 1.6', note: '發育期需求較高，男孩建議 1.4、女孩 1.3 g/kg' };
+  if (age >= 4) return { def: 1.15, min: '基本成長 1.1', max: '高活動量 1.6', note: '學齡兒童建議 1.15 g/kg' };
+  return { def: 1.2, min: '基本成長 1.1', max: '活動量大 1.6', note: '幼兒建議 1.2 g/kg' };
 }
 
 function liveCalc() {
@@ -1269,21 +1366,25 @@ function liveCalc() {
   const weight = parseFloat(document.getElementById('input-weight').value);
   const sex = document.getElementById('input-sex').value;
 
-  const isAdult = isAdultAge(age);
-  document.getElementById('slider-group').style.display = isAdult ? 'block' : 'none';
+  // Update slider labels and default based on age
+  const cfg = getSliderConfig(age, sex);
+  document.getElementById('slider-label-min').textContent = cfg.min;
+  document.getElementById('slider-label-max').textContent = cfg.max;
+  document.getElementById('slider-note').textContent = cfg.note;
 
   if (!age || !weight) {
     document.getElementById('preview-target').textContent = '-- g';
     return;
   }
 
-  let ratio;
-  if (isAdult) {
-    ratio = parseFloat(document.getElementById('input-ratio').value);
-  } else {
-    ratio = calcProteinRatio(age, sex, false);
+  // If user hasn't manually moved slider, set to age-appropriate default
+  const slider = document.getElementById('input-ratio');
+  if (!slider._userTouched) {
+    slider.value = cfg.def;
+    document.getElementById('slider-value').textContent = cfg.def.toFixed(2) + ' g/kg';
   }
 
+  const ratio = parseFloat(slider.value);
   const target = Math.round(weight * ratio);
   document.getElementById('preview-target').textContent = target + ' g';
 }
@@ -1303,14 +1404,7 @@ function saveMember() {
   if (!age || age < 1) { showToast('請輸入正確年齡'); return; }
   if (!weight || weight < 3) { showToast('請輸入正確體重'); return; }
 
-  const isAdult = isAdultAge(age);
-  let ratio;
-  if (isAdult) {
-    ratio = parseFloat(document.getElementById('input-ratio').value);
-  } else {
-    ratio = calcProteinRatio(age, sex, false);
-  }
-
+  const ratio = parseFloat(document.getElementById('input-ratio').value);
   const target = Math.round(weight * ratio);
 
   members.push({
@@ -1619,5 +1713,19 @@ function showToast(msg) {
 /* ===== Init ===== */
 renderHub();
 </script>
+
+<!-- Footer -->
+<footer class="app-footer">
+  <a class="sponsor-btn" href="https://portaly.cc/mamahowma/support" target="_blank" rel="noopener noreferrer">
+    喜歡這個免費工具嗎？ ☕ 請杯咖啡鼓勵我
+  </a>
+  <div class="footer-icons">
+    <a href="mailto:mamahowma@gmail.com"><i class="fa-solid fa-envelope"></i></a>
+    <a href="https://www.facebook.com/mamahowma" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i></a>
+    <a href="https://portaly.cc/mamahowma/support" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-mug-hot"></i></a>
+  </div>
+  <div class="copyright">&copy; 2026 Christina Yu. All Rights Reserved.</div>
+</footer>
+
 </body>
 </html>
